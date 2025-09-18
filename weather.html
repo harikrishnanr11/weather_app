@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Single-File Weather App</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: linear-gradient(to top, #1e3c72, #2a5298);
+      margin: 0;
+      overflow: hidden;
+    }
+
+    /* Floating clouds background effect */
+    .cloud {
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+      opacity: 0.6;
+      animation: moveClouds 60s linear infinite;
+    }
+
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+    }
+
+    .cloud.small {
+      width: 100px;
+      height: 60px;
+      top: 20%;
+      left: -120px;
+      animation-duration: 80s;
+    }
+
+    .cloud.small::before {
+      width: 60px;
+      height: 60px;
+      left: -30px;
+      top: 0;
+    }
+
+    .cloud.small::after {
+      width: 80px;
+      height: 80px;
+      left: 40px;
+      top: -20px;
+    }
+
+    .cloud.large {
+      width: 180px;
+      height: 100px;
+      bottom: 25%;
+      left: -200px;
+      animation-duration: 100s;
+    }
+
+    .cloud.large::before {
+      width: 100px;
+      height: 100px;
+      left: -50px;
+      top: 0;
+    }
+
+    .cloud.large::after {
+      width: 120px;
+      height: 120px;
+      left: 70px;
+      top: -30px;
+    }
+
+    @keyframes moveClouds {
+      from { transform: translateX(0); }
+      to { transform: translateX(150vw); }
+    }
+
+    /* Weather Card (Glassmorphism style) */
+    .weather-container {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(15px);
+      padding: 2em;
+      border-radius: 20px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+      text-align: center;
+      max-width: 380px;
+      width: 100%;
+      animation: fadeIn 1s ease-in-out;
+      color: #fff;
+    }
+
+    .weather-container h1 {
+      margin-bottom: 1em;
+      font-size: 2rem;
+      color: #fdfdfd;
+      letter-spacing: 1px;
+    }
+
+    /* Input and Button */
+    input {
+      width: 80%;
+      padding: 12px;
+      border: 1px solid rgba(255,255,255,0.4);
+      border-radius: 8px;
+      margin-bottom: 1em;
+      font-size: 1rem;
+      outline: none;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      transition: 0.3s;
+    }
+
+    input::placeholder {
+      color: rgba(255,255,255,0.8);
+    }
+
+    input:focus {
+      border-color: #00c6ff;
+      box-shadow: 0 0 8px rgba(0,198,255,0.6);
+      background: rgba(255,255,255,0.25);
+    }
+
+    button {
+      padding: 12px 25px;
+      border: none;
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      color: white;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.2s, opacity 0.3s;
+    }
+
+    button:hover {
+      opacity: 0.9;
+      transform: scale(1.05);
+    }
+
+    #weather-data {
+      margin-top: 1.5em;
+      line-height: 1.8;
+      font-size: 1rem;
+    }
+
+    #weather-data h2 {
+      margin-bottom: 0.5em;
+      font-size: 1.5rem;
+      color: #fff;
+    }
+
+    #weather-data p {
+      margin: 0.3em 0;
+    }
+
+    /* Animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Cloud Background -->
+  <div class="cloud small"></div>
+  <div class="cloud large"></div>
+
+  <!-- Weather App -->
+  <div class="weather-container">
+    <h1>Simple Weather App</h1>
+    <input type="text" id="city-input" placeholder="Enter a city">
+    <button id="search-btn">Get Weather</button>
+    <div id="weather-data"></div>
+  </div>
+
+  <script>
+    const apiKey = '16a9e7749cbfcbca068708e888dadb6a'; 
+    const cityInput = document.getElementById('city-input');
+    const searchBtn = document.getElementById('search-btn');
+    const weatherDataEl = document.getElementById('weather-data');
+
+    searchBtn.addEventListener('click', () => {
+      const city = cityInput.value.trim();
+      if (city) {
+        getWeatherData(city);
+      } else {
+        alert('Please enter a city name.');
+      }
+    });
+
+    async function getWeatherData(city) {
+      try {
+        const apiUrl = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+        const response = await fetch(apiUrl);
+
+        if (!response.ok) {
+          throw new Error('City not found or an error occurred.');
+        }
+
+        const data = await response.json();
+        const { main, weather, wind, name } = data;
+
+        weatherDataEl.innerHTML = `
+          <h2>Weather in ${name}</h2>
+          <p><strong>Temperature:</strong> ${main.temp}°C</p>
+          <p><strong>Condition:</strong> ${weather[0].description}</p>
+          <p><strong>Humidity:</strong> ${main.humidity}%</p>
+          <p><strong>Wind Speed:</strong> ${wind.speed} m/s</p>
+        `;
+      } catch (error) {
+        weatherDataEl.innerHTML = `<p style="color: #ffdddd;">${error.message}</p>`;
+      }
+    }
+  </script>
+</body>
+</html>
